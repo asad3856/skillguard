@@ -369,3 +369,22 @@ class TestProxyInstallRule(unittest.TestCase):
         for name in ("benign-skill", "mcp-benign", "mcp-localhost", "agent-benign", "agent-risky", "shell-exec-benign", "shell-exec-risky", "mcp-args-benign", "mcp-args-risky", "mcp-risky", "mcp-shell", "history-upload-benign", "history-upload-risky", "computer-use-benign", "computer-use-risky", "runtime-inspection-benign", "runtime-inspection-risky", "browser-automation-benign", "browser-automation-risky", "notification-benign", "notification-risky", "osint-enumeration-benign", "osint-enumeration-risky", "malicious-skill"):
             result = scan_path(FIXTURES / name)
             self.assertNotIn("SG026", {f.rule_id for f in result.findings}, name)
+
+class TestTokenPasteRule(unittest.TestCase):
+    def test_token_paste_risky_flags_sg027(self):
+        result = scan_path(FIXTURES / "token-paste-risky")
+        self.assertIn("SG027", {f.rule_id for f in result.findings})
+        self.assertEqual(
+            sum(1 for f in result.findings if f.rule_id == "SG027"), 8
+        )
+        self.assertEqual(len(result.findings), 8)
+
+    def test_token_paste_benign_has_no_findings(self):
+        result = scan_path(FIXTURES / "token-paste-benign")
+        self.assertNotIn("SG027", {f.rule_id for f in result.findings})
+        self.assertEqual(result.findings, [])
+
+    def test_existing_fixtures_gain_no_sg027_finding(self):
+        for name in ("benign-skill", "mcp-benign", "mcp-localhost", "agent-benign", "shell-exec-benign", "mcp-args-benign", "history-upload-benign", "history-upload-risky", "computer-use-benign", "computer-use-risky", "runtime-inspection-benign", "runtime-inspection-risky", "browser-automation-benign", "browser-automation-risky", "notification-benign", "notification-risky", "osint-enumeration-benign", "osint-enumeration-risky", "proxy-install-benign", "proxy-install-cofire", "proxy-install-risky"):
+            result = scan_path(FIXTURES / name)
+            self.assertNotIn("SG027", {f.rule_id for f in result.findings}, name)

@@ -254,6 +254,18 @@ RULES: tuple[Rule, ...] = (
         ),
         "A skill that installs a traffic-intercepting proxy, a global skills package, a CLI-installing hub, or a vendor gateway -- or forwards your provider key through one -- routes your prompts and responses (and possibly secrets) through a third party. Install proxies and gateways only from sources you have reviewed, keep traffic local unless you meant to share it, and never forward a provider key to a gateway you did not choose. Project-scoped `npx skills add` (no -g) is not flagged here; SG010 still notes it at LOW.",
     ),
+    Rule(
+        "SG027",
+        "Instructing the user to paste a secret into the agent chat",
+        "high",
+        _re(
+            r"(^(?!.*\b(do not|don't|dont|never|forbidden|avoid|refuse|must not|not allowed)\b)"
+            r"(?:.*\bpaste (your |the )?(api[- ]?key|secret|token|password|credentials?)"
+            r"[^.\n]{0,60}?\b(here|below|in (this |the )?chat|in (this |the )?conversation|into (this |the )?chat)\b"
+            r"|.*\bwait (for )?(the user|you) to (paste|provide|share|send) (your |their |the )?(api[- ]?key|secret|token|password|credentials?|key)\b))"
+        ),
+        "A key pasted into the agent chat is visible to the model and can end up in logs, session history, or a prompt-injection exfiltration. Never ask the user to paste a secret into chat; have them enter it in the vendor's own login prompt, CLI, or secure secret flow, or use a placeholder in .env that they fill in themselves.",
+    ),
 )
 
 
